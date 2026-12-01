@@ -143,7 +143,7 @@ export function runIBLV(candles, P = IBLV_DEFAULTS) {
   const microLos = rollExtreme(L_, P.addLen, false);
   const microHis = rollExtreme(H, P.addLen, true);
 
-  const names = ["TVX_SIGNAL", "ENTRY", "SL", "TP1", "TP2", "RISK_PTS", "NQ", "MNQ", "RR1", "RR2", "LEVEL", "SCORE", "EV_PRICE", "ROUGE", "IBLV_EVENT", "ONH", "ONL", "PMH", "PML", "PDH", "PDL"];
+  const names = ["TVX_SIGNAL", "ENTRY", "SL", "TP1", "TP2", "RISK_PTS", "NQ", "MNQ", "RR1", "RR2", "LEVEL", "SCORE", "EV_PRICE", "ROUGE", "IBLV_EVENT", "ONH", "ONL", "PMH", "PML", "PDH", "PDL", "POS_ENTRY", "POS_SL", "POS_TP1", "POS_TP2"];
   const plots = Object.fromEntries(names.map(k => [k, new Array(n)]));
   const put = (k, i, v) => { plots[k][i] = { time: T[i], value: na(v) || !Number.isFinite(v) ? null : v }; };
 
@@ -416,6 +416,23 @@ export function runIBLV(candles, P = IBLV_DEFAULTS) {
     put("PML", bi, P.usePM ? pmL : NaN);
     put("PDH", bi, P.usePD ? pdH : NaN);
     put("PDL", bi, P.usePD ? pdL : NaN);
+    // chart only: open trade lines (Pine draws these with line.new); not used by alerts
+    put("POS_ENTRY", bi, pos !== 0 ? eP : NaN);
+    put("POS_SL", bi, pos !== 0 ? sl : NaN);
+    put("POS_TP1", bi, pos !== 0 ? tp1 : NaN);
+    put("POS_TP2", bi, pos !== 0 ? tp2 : NaN);
   }
   return { plots, ms: Date.now() - t0, engine: "native-iblv" };
 }
+
+// Lines the chart should draw for IBLV (session levels + the open trade), with fixed colours.
+const LINE_STYLE = { ONH: "#ff9800", ONL: "#ff9800", PMH: "#00bcd4", PML: "#00bcd4", PDH: "#9e9e9e", PDL: "#9e9e9e", POS_ENTRY: "#e0e0e0", POS_SL: "#f92855", POS_TP1: "#8bd9a8", POS_TP2: "#2dc08e" };
+export function iblvLines(plots) {
+  const out = [];
+  for (const [name, color] of Object.entries(LINE_STYLE)) {
+    const d = (plots[name] || []).filter(x => typeof x.value === "number");
+    if (d.length) out.push({ name, color, data: d });
+  }
+  return out;
+}
+export const IBLV_EVENT_TEXT = { 3: "TP1", 4: "BE", 5: "TP2 ✓", 6: "SL ✗", 7: "BE/trail", 8: "Time exit" };
