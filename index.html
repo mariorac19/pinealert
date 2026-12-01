@@ -11,10 +11,11 @@
 <div class="app">
   <header>
     <div class="brand"><span class="logo">▲</span> PineAlert</div>
-    <label class="pine-pick" title="Run one of your Pine scripts on the chart">
-      <span>Pine</span>
+    <label class="pine-pick" title="Add one of your Pine scripts (indicator or strategy) to the chart">
+      <span>Indicators</span>
       <select id="scriptPick"></select>
     </label>
+    <div class="chips" id="chartScripts"></div>
     <button class="ghost small" id="inputsBtn" title="Script inputs (like TradingView's Settings → Inputs)">⚙ Inputs</button>
     <div class="legend" id="legend"></div>
     <div class="spacer"></div>
@@ -69,6 +70,7 @@
       <div class="row" style="margin-top:8px">
         <button id="scriptCheck">Check on chart</button>
         <button class="primary" id="scriptSave">Save</button>
+        <button id="scriptToChart" title="Show this script on the chart">＋ Add to chart</button>
         <button class="ghost danger" id="scriptDelete" style="margin-left:auto">Delete</button>
       </div>
       <div id="checkResult"></div>
@@ -199,7 +201,7 @@
       c.subscribeAction = function (type, cb) {
         if (type !== klinecharts.ActionType.OnTooltipIconClick) return sub(type, cb);
         return sub(type, function (d) {
-          if (d && d.indicatorName === 'PINE' && (d.iconId === 'setting' || d.iconId === 'close')) { if (window.__onPineIcon) window.__onPineIcon(d); return; }
+          if (d && /^PINE/.test(d.indicatorName || '') && (d.iconId === 'setting' || d.iconId === 'close')) { if (window.__onPineIcon) window.__onPineIcon(d); return; }
           return cb(d);
         });
       };

@@ -145,3 +145,16 @@ label.check input { width: auto; accent-color: var(--accent); }
 .key { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
 details summary { cursor: pointer; color: var(--muted); }
 details ol { padding-left: 18px; margin: 6px 0 0; }
+
+/* scripts on the chart (like TradingView's indicator list) */
+.chips { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; max-width: 42vw; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
+.chip.on { color: var(--text); border-color: var(--accent); }
+.chip span { cursor: pointer; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.chip b { cursor: pointer; font-weight: 400; opacity: .7; }
+.chip b:hover { opacity: 1; color: var(--text); }
+.chip b[data-rm]:hover { color: var(--sell); }
+@media (max-width: 900px) { .chips { max-width: 100%; } }
+#inputsBtn { white-space: nowrap; }
+@media (min-width: 901px) { .chips { max-width: 32vw; } }
